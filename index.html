@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本機語音聊天助手</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>本機語音聊天助手</h1>
+    <p class="subtitle">完全本機執行，使用 Ollama + Web Speech API</p>
+
+    <section class="controls">
+      <button id="startBtn" class="btn btn-primary">開始對話</button>
+      <button id="stopBtn" class="btn btn-secondary" disabled>停止對話</button>
+    </section>
+
+    <section class="panel">
+      <h2>目前狀態</h2>
+      <p id="statusText" class="status">待命中</p>
+    </section>
+
+    <section class="panel">
+      <h2>語音設定</h2>
+      <p id="voiceInfo" class="hint">載入可用語音中...</p>
+      <div class="input-row">
+        <select id="voiceSelect" aria-label="選擇語音"></select>
+        <button id="previewVoiceBtn" class="btn btn-secondary" type="button">試聽聲音</button>
+        <button id="refreshVoiceBtn" class="btn btn-secondary" type="button">重新載入語音</button>
+      </div>
+    </section>
+
+    <section class="panel" id="keyboardSection">
+      <h2>鍵盤輸入（語音不可用時可替代）</h2>
+      <p id="fallbackHint" class="hint">可直接輸入文字後送出。</p>
+      <div class="input-row">
+        <input id="textInput" type="text" placeholder="輸入你想說的話..." />
+        <button id="sendBtn" class="btn btn-primary">送出</button>
+      </div>
+      <div class="mobile-help-row">
+        <button id="focusInputBtn" class="btn btn-secondary" type="button">手機：開啟鍵盤語音輸入</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
