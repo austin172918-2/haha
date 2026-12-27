@@ -13859,7 +13859,15 @@ async function ending(k) {
 /* —— 主迴圈 —— */
 let RUN = 0;
 /* 清掉畫面上任何還在等點擊的東西 */
-function reset() { UI.cancel(); UI.clear(); UI.note(''); UI.nobub(); Chat.on(false); stageClean(); Stage.grp = null; Stage.dTo = null; Stage.dR = null; Stage.diss = 0; Stage.finale(0); const s = $('#sheet'); s.classList.remove('on'); s.innerHTML = ''; UI.sheetOpen = 0; }
+/* 回標題、換存檔、接著玩之前，把臨時加在畫面上的東西全部收乾淨：鐵捲門、工作台、站台的人的名牌、跳過鈕、拖到一半的影子、一直響的聲音 */
+let BASE9 = null;
+function wipe9() {
+  const st = $('#stage'); if (!BASE9) BASE9 = new Set(st.children);
+  if (Bench.d) { cancelAnimationFrame(Bench.af); if (Bench.stop) try { Bench.stop(); } catch (e) { } Bench.tw = Bench.live = Bench.stop = Bench.d = null; }
+  Bd.close(); Goal.t = ''; Stage.duo7 = null; for (const e of [...st.children]) if (!BASE9.has(e)) e.remove();
+  st.classList.remove('cue', 'lk7', 'pan9'); $('#app').classList.remove('bench', 'ivw', 'pl94'); document.querySelectorAll('.gho, .gho2').forEach(e => e.remove());
+}
+function reset() { UI.cancel(); wipe9(); UI.clear(); UI.note(''); UI.nobub(); Chat.on(false); stageClean(); Stage.grp = null; Stage.dTo = null; Stage.dR = null; Stage.diss = 0; Stage.finale(0); const s = $('#sheet'); s.classList.remove('on'); s.innerHTML = ''; UI.sheetOpen = 0; }
 async function play() {
   const id = ++RUN; reset(); const alive = () => id === RUN && G && !G.over; try { while (alive()) {
     if (G.phase === 'day') { const r = await dayPhase(); if (!alive()) break; G.phase = r === 'shop' ? 'shop' : 'eve'; }
@@ -13872,7 +13880,7 @@ async function play() {
   if (id === RUN) toTitle();
 }
 function toTitle() {
-  RUN++; reset(); G = null; UI.phase('title'); Au.music('title'); Chat.on(false); UI.nobub(); UI.note(''); Stage.grp = null; Stage.set('title'); Stage.diss = 0; titleUp();
+  RUN++; reset(); G = null; UI.phase('title'); Au.music('title'); Chat.on(false); UI.nobub(); UI.note(''); Stage.grp = null; Stage.set('title'); Stage.diss = 0; Goal.draw(); titleUp();
 }
 /* 標題的按鈕。雲端存檔比較慢，找到了會再畫一次 */
 function titleUp() {
@@ -16515,7 +16523,7 @@ function laneList(st) {
   return UI.custom(res0 => {
     const w = el('div', 'bx ph al9'), T = mk7().map(c => [ICAT[c], (G.mk && G.mk[c]) || 1]).filter(q => Math.abs(q[1] - 1) > .09).sort((x, y) => y[1] - x[1]); w.innerHTML = `<div class="hd7"><b>B9 黑市</b><span>${T.length ? T.slice(0, 3).map(q => `<span class="${q[1] > 1 ? 'grn' : 'red'}">${q[0]}${q[1] > 1 ? '漲' : '跌'} ${Math.round(Math.abs(q[1] - 1) * 100)}%</span>`).join('　') : on7('news') ? '<span class="dim">今天行情很平</span>' : ''}</span></div><div class="hw9"></div><div class="fs9"></div>`;
     const H = w.querySelector('.hw9'), F = w.querySelector('.fs9'), R = el('div', 'drow'), y = el('button', 'bt pri', '過去看看'), z = el('button', 'bt', '搭電梯回去睡覺'), stg = $('#stage'), said = {};
-    const res = k => { stg.removeEventListener('pointerdown', dn); stg.classList.remove('pan9'); st.at = A.i; Stage.al = null; if (hid) clearTimeout(hid); res0(k); };
+    const bye9 = () => { stg.removeEventListener('pointerdown', dn); stg.classList.remove('pan9'); Stage.al = null; if (hid) clearTimeout(hid); UI.offs.delete(bye9); }, res = k => { st.at = A.i; bye9(); res0(k); }; UI.offs.add(bye9);
     const show = () => { const q = L[A.i]; said[A.i] = said[A.i] || pq('hawk' + q.k, HAWK[q.k]); H.innerHTML = `<div><u style="--c:${q.c}">${q.t}</u>${esc(said[A.i])}</div><small>${q.d}</small>`; F.querySelectorAll('.bt').forEach((b, i) => b.classList.toggle('on', i === A.i)); const f = F.children[A.i]; if (f && F.scrollWidth > F.clientWidth) F.scrollTo({ left: f.offsetLeft - F.clientWidth / 2 + 24, behavior: 'smooth' }); y.disabled = q.k === 'shut'; y.textContent = q.k === 'swap' ? '打開來看' : q.k === 'chen' ? '找他幫忙' : q.k === 'sell' ? '賣東西給他' : q.k === 'shut' ? '還沒開' : '過去看看'; A.say = q.sp ? 16 : 0; }, go = i => { i = clamp(i, 0, L.length - 1); if (i === A.i) { A.to = i * STW; return; } Au.sfx('walk'); A.i = i; A.to = i * STW; show(); };
     L.forEach((q, i) => { const b = el('button', 'bt' + (q.hot ? ' hot' : '')); b.append(q.sp ? faceCv(LOOKS[q.sp], 'neutral') : q.k === 'swap' ? binCv() : shutCv()); b.setAttribute('aria-label', q.t); b.onclick = () => go(i); F.append(b); });
     const enter = () => { const q = L[A.i]; if (q.k === 'shut') return Bd.say('這一攤今天沒有開。'); Au.sfx('click'); res(q.k); }; y.onclick = enter; z.onclick = () => { Au.sfx('click'); res('up'); }; R.append(y, z); w.append(R);
